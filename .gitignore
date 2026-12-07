@@ -1,0 +1,18 @@
+build/
+tools.cfg
+# made from the BBC source by the Makefile (tools/make_*.py)
+src-c64/gen/
+*.o
+# ... except the BBC build's inputs, Martin Galway's music driver among them
+!bbc/object/*.o
+!bbc/object/Section/*.o
+*.PRG
+*.list
+map.txt
+*.png
+!screenshots/*.png
+!bbc/screenshot.png
+*.tar
+*.tgz
+*.zip
+__pycache__/
