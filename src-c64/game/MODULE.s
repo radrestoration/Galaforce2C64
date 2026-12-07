@@ -156,10 +156,7 @@ TxMainTit:
   .byte $08
   .byte 8, 35, 9, 0, 45, 45, 56, 56, 41
 
-  .byte <($80+11)
-  .byte <(19*8+2)
-  .byte $08
-  .byte 36, 37, 54, 37, 44, 47, 48, 45, 37, 46, 52, 0, 54, 37, 50, 51, 41, 47, 46   ; CopyName$
+  ; C64: the BBC source's next line here, 'DEVELOPMENT VERSION', is left out
 
 TxPresSpc:
   .byte <($80+10)

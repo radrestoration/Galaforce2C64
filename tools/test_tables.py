@@ -31,10 +31,11 @@ for l in lst:
     if cur and re.match(r'^\s+[0-9A-F]{4}\s', l):      # an instruction: this label's data (if any) ends
         cur = None
 
-# changed on purpose: address tables, the screen layout, pixel data (converted), one title line moved up
+# changed on purpose: address tables, the screen layout, pixel data (converted), one title line moved up, one left out (TxMainTit:
+# 'DEVELOPMENT VERSION')
 POINTERS = [('TPatComLo', 'TPatComHi'), ('TInCommLo', 'TInCommHi'), ('TSecLo', 'TSecHi'), ('TPatInLo', 'TPatInHi'), ('TPatDatLo', 'TPatDatHi')]
 PIXELS = ['TStarByte', 'BullGra', 'BullGra0', 'BombGra', 'BombGra0', 'FlPoleGra', 'SmBmbGra']
-CHANGED = {'strptab', 'rowlow', 'rowhi', 'TxPresSpc'} | set(PIXELS) | {n for p in POINTERS for n in p}
+CHANGED = {'strptab', 'rowlow', 'rowhi', 'TxPresSpc', 'TxMainTit'} | set(PIXELS) | {n for p in POINTERS for n in p}
 # not in the C64 build: the software sprite plotting's tables and the envelope data (sound is made from them by a tool)
 ABSENT = {'NorBraTab', 'PutBraTab', 'ClpBraTab', 'TSpGraLo', 'TSpGraHi', 'EnvDat'}
 bad = 0

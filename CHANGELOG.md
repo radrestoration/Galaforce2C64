@@ -2,26 +2,28 @@
 
 Galaforce 2 C64 port, newest first. `make publish TAG=vX.Y.Z[-rcN]` uses the
 `## vX.Y.Z[-rcN]` section below as the GitHub release notes, so add the section
-(heading plus text) before publishing. Keep unreleased work under `## Unreleased`.
+(heading plus text) before publishing. Keep unreleased work under `## Unreleased
 
-## Unreleased
+## v1.0.0
 
-First C64 version of Galaforce 2, not yet released.
+First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then RUN), the same program as a PRG
+(Galaforce2-C64-game-only.prg) and README.md.
 
-- The game logic is Kevin Edwards' BBC source, translated to ca65 and kept in BBC coordinates:
-  waves and patterns, bosses, pick-up capsules, one or two players, galaxy select, high scores.
-- Aliens and the ship are hardware sprites (a raster multiplexer); wide objects have a one-byte
-  tail in the bitmap.
-- Martin Galway's music driver from the BBC game drives the SID; the sound effects are made from
-  the BBC's sound blocks and envelopes.
-- Colours: a palette for each wave, coloured title, high-score table and score line.
-- The screen flashes for a smart bomb and a lost ship; the border fades as a galaxy is entered.
+- The whole game from Kevin Edwards' BBC source, translated to ca65 and kept in BBC coordinates: waves and patterns, bosses,
+  pick-up capsules, one or two players, galaxy select and high scores.
+- Aliens and the ship are hardware sprites (a raster multiplexer); wide objects have a one-byte tail in the bitmap.
+- Martin Galway's music driver from the BBC game drives the SID; the sound effects are made from the BBC's sound blocks and
+  envelopes.
+- Added colour: a palette for each wave, a coloured title page, high-score table and score line.
+- Added effects: the screen flashes for a smart bomb and a lost ship, and the border fades as a galaxy is entered.
+- Back on the title page after a game or demo, the level flags show galaxy 1 again (the BBC leaves the last ones up).
 - Keyboard and joystick (port 2); PAL and NTSC, at the BBC's 50 Hz pace on both.
 
 ### Known issues
 
-- Busy waves can run a few percent slow.
-- No loading screens yet.
 - In crowded rows some aliens are drawn a few lines lower than they are.
+- A wide alien's tail can lag its body by a frame now and then, more on NTSC.
+- The busiest moments can run a little slow.
+- The screen is shorter than the BBC's: objects can overlap on screen without touching in the game.
 - The BBC's wide/narrow screen option (f1/f5) does nothing.
-- Not yet checked on real hardware.
+- No loading screens, and loading from a stock 1541 takes over a minute.

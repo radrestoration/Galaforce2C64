@@ -131,6 +131,5 @@ draws any moment (`NTSC=1`, `RAMINV=1`). `make test`, `make soak`.
 - Loading screens (need the Galaforce 2 / Play It Again Sam 6 disc).
 - The PRG has file gaps (bitmap, sound at $8000): a loader with separate files would load faster.
 - f1/f5 (`Extras`) is a stub: the BBC re-programmed the CRTC for the picture's aspect.
-- Not checked on real hardware.
 - Room: ~1,190 bytes free below $4000 ($3B5A-$3FFF), ~88 in the DATA area. If more is needed: the key tables (512 bytes, 15 keys
   used) or the effects data could follow the music driver at $9400 (the sprite tables would move up).

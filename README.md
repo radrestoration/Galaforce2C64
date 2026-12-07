@@ -18,6 +18,10 @@ This port is built from the source Kevin Edwards published: https://github.com/K
 
 The original game, its source, graphics and music remain their authors'.
 
+## Download
+
+Releases are on GitHub: https://github.com/radrestoration/Galaforce2C64/releases
+
 ## Running it
 
 `make zip` builds `build/c64/Galaforce2-C64.zip`: a 1541 disk image (`LOAD"*",8,1` then `RUN`) and the same program as a

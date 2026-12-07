@@ -88,6 +88,10 @@ NewGame:
 NeGam0:
   stx Demo
   jsr PlayGame
+  jsr ShowFlags   ; C64: back on the title the flags show galaxy 1 (the BBC left the last game's or demo's there): erase,
+  lda #1
+  sta level   ; (PlayGame erases them using 'level', so it must match what's drawn)
+  jsr ShowFlags   ; and redraw
   jmp Header
 
 IntoOpt:
