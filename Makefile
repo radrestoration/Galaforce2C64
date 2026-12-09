@@ -20,17 +20,23 @@ GEN  := src-c64/gen
 PRG  := $(B)/galaforce2.prg
 D64  := $(B)/galaforce2.d64
 ZIP  := $(B)/Galaforce2-C64.zip
+INTRO := $(B)/intro.prg
+INTROSRC := intro/presents.mode5 intro/title.mode5 intro/pages.bas.txt
+# OS 1.20, only for `make extract`
+MOS_ROM ?= $(call tilde,$(BEM_DIR))/roms/os/os12.rom
 
-.PHONY: all help bbc check-bbc run-bbc c64 d64 gen run run-c64 test test-game test-sound test-bullets test-strips test-tails test-effects test-tables soak speed bbc-pass sheet zip release publish clean
+.PHONY: all help intro extract test-intro run-intro bbc check-bbc run-bbc c64 d64 gen run run-c64 test test-game test-sound test-bullets test-strips test-tails test-effects test-tables soak speed bbc-pass sheet zip release publish clean
 all: bbc c64
 
 help:
 	@echo "make            the BBC original and the C64 game"
 	@echo "make c64        $(PRG) (cc65)"
-	@echo "make d64        $(D64): the 1541 disk image (c1541)"
+	@echo "make d64        $(D64): the 1541 disk image, loading screens then the game (c1541)"
+	@echo "make intro      $(INTRO): the loading screens, made from intro/ (run-intro runs the d64 in VICE)"
+	@echo "make extract DISC=x.ssd   remake the screens in intro/ from the original disc (needs the BBC OS 1.20 ROM: MOS_ROM=)"
 	@echo "make run        run it in VICE; make run MODEL=ntsc for NTSC"
 	@echo "make gen        $(GEN): graphics, keys and sound data made from the BBC source (part of the C64 build)"
-	@echo "make test       the headless tests: test-game test-sound test-bullets test-strips test-tails test-effects test-tables"
+	@echo "make test       the headless tests: test-game test-sound test-bullets test-strips test-tails test-effects test-tables test-intro"
 	@echo "make soak       play from every start level looking for crashes (slow)"
 	@echo "make speed      how close the game loop keeps to the BBC's 50 Hz, PAL and NTSC"
 	@echo "make bbc        build/bbc/Galaforce2BBC.ssd, the original BBC game (beebasm)"
@@ -63,16 +69,37 @@ $(PRG): src-c64/game.s src-c64/hal.s src-c64/sprite.s src-c64/sound.s src-c64/ef
 	@mkdir -p $(B)
 	$(CL65) -g -t c64 -C src-c64/game.cfg --asm-include-dir src-c64 --bin-include-dir bbc --bin-include-dir src-c64 -m $(B)/map.txt -Ln $(B)/galaforce2.lbl -o $@ src-c64/game.s
 
+# ---- the loading screens: a program of their own (intro/intro.s); it loads the file "game" from the same disk ----
+extract:
+	@test -n "$(DISC)" || { echo "extract: DISC=the original .ssd needed"; exit 1; }
+	$(PYTHON) -I tools/extract_disc.py $(DISC) $(MOS_ROM)
+$(B)/intro_data.inc: tools/make_intro.py $(INTROSRC)
+	@mkdir -p $(B)
+	$(PYTHON) -I tools/make_intro.py $@
+intro: $(INTRO)
+$(INTRO): intro/intro.s intro/intro.cfg $(B)/intro_data.inc
+	$(CL65) -t c64 -C intro/intro.cfg -Ln $(B)/intro.lbl -o $@ intro/intro.s
+	@rm -f intro/intro.o
+
 d64: $(D64)
-$(D64): $(PRG)
-	$(C1541) -format "galaforce 2,g2" d64 $@ -write $(PRG) galaforce2 >/dev/null
+$(D64): $(PRG) $(INTRO)
+	$(C1541) -format "galaforce 2,g2" d64 $@ -write $(INTRO) galaforce2 -write $(PRG) game >/dev/null
+
+run-intro: $(D64)
+	$(X64SC) $(if $(MODEL),-model $(MODEL)) -VICIIfilter 0 -autostartprgmode 1 -virtualdev8 +drive8truedrive +autostart-handle-tde -8 $(D64) $(INTRO)
 
 # MODEL=ntsc (or pal, ...): VICE's -model; unset = VICE's default
 run run-c64: $(PRG)
 	$(X64SC) $(if $(MODEL),-model $(MODEL)) -autostartprgmode 1 -VICIIfilter 0 $(PRG)
 
 # ---- headless tests (tools/test_game.py: a 6502 interpreter with a small VIC-II/CIA model; no emulator) ----
-test: test-game test-sound test-bullets test-strips test-tails test-effects test-tables
+test: test-game test-sound test-bullets test-strips test-tails test-effects test-tables test-intro
+# the loading screens, their loader, and the game started in the memory they leave behind
+test-intro: $(INTRO) $(PRG)
+	$(PYTHON) -I tools/test_intro.py
+	$(PYTHON) -I tools/test_intro.py skip
+	$(PYTHON) -I tools/test_intro.py pickey
+	NTSC=1 $(PYTHON) -I tools/test_intro.py
 # the first wave: every object on screen against the BBC graphic it should be
 test-game: $(PRG)
 	$(PYTHON) -I tools/check_objs.py 600 space@120-130 x@300-340 return@300-600

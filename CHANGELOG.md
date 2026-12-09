@@ -6,7 +6,7 @@ Galaforce 2 C64 port, newest first. `make publish TAG=vX.Y.Z[-rcN]` uses the
 
 ## v1.0.0
 
-First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then RUN), the same program as a PRG
+First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then RUN), the game alone as a PRG
 (Galaforce2-C64-game-only.prg) and README.md.
 
 - The whole game from Kevin Edwards' BBC source, translated to ca65 and kept in BBC coordinates: waves and patterns, bosses,
@@ -17,13 +17,17 @@ First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then 
 - Added colour: a palette for each wave, a coloured title page, high-score table and score line.
 - Added effects: the screen flashes for a smart bomb and a lost ship, and the border fades as a galaxy is entered.
 - Back on the title page after a game or demo, the level flags show galaxy 1 again (the BBC leaves the last ones up).
-- Keyboard and joystick (port 2); PAL and NTSC, at the BBC's 50 Hz pace on both.
+- The original disc's loading screens: "Superior Software presents", the instructions (with the C64's keys) and the title
+  picture.
+- Keyboard and joystick (port 2) work at the same time, with no K option; SPACE or fire starts a game.
+- PAL and NTSC, at the BBC's 50 Hz pace on both.
 
 ### Known issues
 
-- In crowded rows some aliens are drawn a few lines lower than they are.
+- In crowded rows some aliens are drawn a few lines lower than they are; with two big ships on screen (galaxies 8 and 12)
+  one can show a thin gap across it.
 - A wide alien's tail can lag its body by a frame now and then, more on NTSC.
 - The busiest moments can run a little slow.
 - The screen is shorter than the BBC's: objects can overlap on screen without touching in the game.
 - The BBC's wide/narrow screen option (f1/f5) does nothing.
-- No loading screens, and loading from a stock 1541 takes over a minute.
+- Loading from a stock 1541 takes a couple of minutes in all.

@@ -219,35 +219,34 @@ contr3:
   jmp contr0
 
 contr2:
-  bit FKeyJoy
-  bpl rxjoy
-
+  ; C64: the keys and the joystick together (the BBC had one or the other, chosen with K). Each ROL takes C = pressed.
   ldx #$9E
   jsr check_key
+  beq contrL
+  ldx #1
+  jsr chkjoy
+contrL:
   rol XIndex
   ldx #$BD
   jsr check_key
+  beq contrR
+  ldx #1
+  jsr chkjoy2
+contrR:
   rol XIndex
   ldx #$B7
   jsr check_key
+  beq contrU
+  ldx #2
+  jsr chkjoy
+contrU:
   rol YIndex
   ldx #$97
   jsr check_key
-  rol YIndex
-  bpl contr0   ; Always
-
-rxjoy:
-  ldx #1
-  jsr chkjoy
-  rol XIndex
-  ldx #1
-  jsr chkjoy2
-  rol XIndex
-  ldx #2
-  jsr chkjoy
-  rol YIndex
+  beq contrD
   ldx #2
   jsr chkjoy2
+contrD:
   rol YIndex
 
 contr0:

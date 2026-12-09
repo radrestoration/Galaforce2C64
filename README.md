@@ -24,8 +24,11 @@ Releases are on GitHub: https://github.com/radrestoration/Galaforce2C64/releases
 
 ## Running it
 
-`make zip` builds `build/c64/Galaforce2-C64.zip`: a 1541 disk image (`LOAD"*",8,1` then `RUN`) and the same program as a
-PRG. The program detects PAL and NTSC. It takes about a second to start.
+`make zip` builds `build/c64/Galaforce2-C64.zip`: a 1541 disk image (`LOAD"*",8,1` then `RUN`) and the game alone as a
+PRG. The program detects PAL and NTSC. The game takes about a second to start.
+
+The disk starts with the loading screens of the original disc: the "Superior Software presents" screen, four pages of
+instructions (SPACE or joystick fire for the next, RUN/STOP to skip them), then the title picture while the game loads.
 
 From the source tree, `make run` starts it in VICE (`make run MODEL=ntsc` for NTSC).
 
@@ -33,19 +36,18 @@ From the source tree, `make run` starts it in VICE (`make run MODEL=ntsc` for NT
 
 | Key | Does |
 |---|---|
-| SPACE | start a game |
+| SPACE or joystick fire | start a game |
 | RETURN | on the title: galaxy select. In play: fire |
 | Z / X | left / right |
 | `:` `;` or `=` / `/` | up / down |
 | SHIFT | smart bomb, when you have one |
 | P | pause |
 | S | sound on / off |
-| K | keyboard / joystick (port 2, with its fire button) |
 | CTRL | one / two players (title and galaxy select) |
 | CRSR up / down | choose the starting galaxy (galaxy select) |
 | RUN/STOP | give up the game |
 
-The game starts on the keyboard: press K for the joystick.
+A joystick in port 2 works alongside the keyboard: it moves and fires, and its button starts a game.
 
 ## Differences from the BBC game
 
@@ -53,7 +55,7 @@ The game starts on the keyboard: press K for the joystick.
   score and lives lines.
 - Colours are added: the BBC game used four.
 - New: the screen flashes for a smart bomb or a lost ship, and the border fades up and down as a galaxy is entered.
-- No wide/narrow screen option.
+- No wide/narrow screen option, and no keyboard/joystick choice (K): both work at once.
 
 ## Building
 
@@ -62,13 +64,14 @@ You need cc65 (`cl65`), Python 3 with Pillow, and for the disk image `c1541` (pa
 
     make            the BBC original (needs beebasm) and the C64 game
     make c64        build/c64/galaforce2.prg only
-    make d64        build/c64/galaforce2.d64
+    make d64        build/c64/galaforce2.d64: the loading screens, then the game
+    make intro      build/c64/intro.prg: the loading screens
     make help       all targets
 
 ## Tests
 
 The tests run the program in a small 6502 interpreter with a model of the VIC-II and CIA (`tools/test_game.py`): no
-emulator and no ROMs. `test-tables` also needs beebasm.
+emulator. `test-tables` also needs beebasm; `test-intro` needs the C64 character ROM that comes with VICE.
 
     make test       all of the following
     make test-game  play the first wave and compare the objects on screen with their BBC graphics
@@ -76,6 +79,7 @@ emulator and no ROMs. `test-tables` also needs beebasm.
     make test-bullets, make test-strips   the optimised routines against plain versions of them
     make test-tails, make test-effects    wide objects stay in one piece; the flashes end cleanly
     make test-tables                      the data tables against the BBC build (needs beebasm)
+    make test-intro                       the loading screens and loader; the game starts correctly after them
     make soak       play from every start level looking for crashes (slow)
 
 ## Releasing
@@ -99,6 +103,7 @@ Tags containing a hyphen create prereleases.
 | `src-c64/sprite.s` | display: sprite multiplexer, bitmap tails, background |
 | `src-c64/sound.s` | SID driver for the BBC's music and effects |
 | `src-c64/gen/` | made by the build from the BBC source (not in git) |
+| `intro/` | the loading screens: the program, and the pictures and instruction text taken from the original *Play It Again Sam 6* disc (`make extract DISC=...` remakes them) |
 | `tools/` | generators, tests, profilers |
 
 `NOTES.md` has the technical notes.

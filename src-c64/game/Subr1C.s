@@ -70,8 +70,8 @@ ClArIn0:
 TNegKey:
   .byte $C8
   .byte $AE
-  .byte $B9
-  .byte $FE   ; P S K CTRL
+  .byte $00   ; C64: no K (keys and joystick both work); 0 is no key
+  .byte $FE   ; P S - CTRL
 
 OpKeys:
   ldx #2   ; Default key check, P S K (not 1/2 players)
@@ -144,7 +144,7 @@ TChrX:
   .byte 76
   .byte 74
   .byte 70
-  .byte 68   ; P S K CTRL
+  .byte 71   ; P S K CTRL (C64: 1/2 moved from 68 into K's place, beside S)
 
 TChrY:
   .byte <($F8+2)

@@ -24,6 +24,9 @@ row_col:  .res 1                  ; matrix_byte's colour 2
 fillp:    .res 2
 sz_ntsc:  .res 1                  ; $80 on an NTSC machine: every 6th frame does not count (the game runs at the BBC's 50 Hz)
 
+.segment "BSS"
+fire_up:  .res 1
+
 .segment "CODE"
 
 ; ---- keys -------------------------------------------------------------------------------------------------------------------
@@ -117,6 +120,28 @@ joy_test:                   ; A = the stick's bit: C=1 if it is pulled low
     rts
 @yes:
     sec
+    rts
+
+; spc_or_fire: Z set if SPACE or the joystick's button is down
+spc_or_fire:
+    jsr RxJoyBut
+    bcc @key
+    lda #0
+    rts
+@key:
+    jmp testspc
+
+; new_fire: Z set if the button is down and has been seen up since fire_up was cleared (a button still held from the game
+; does not start the next one)
+new_fire:
+    jsr RxJoyBut
+    bcs @down
+    lda #$80
+    sta fire_up
+    rts                     ; (Z clear)
+@down:
+    lda fire_up
+    eor #$80
     rts
 
 ; ---- the rest of the BBC OS the game calls ------------------------------------------------------------------------------------

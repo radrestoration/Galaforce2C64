@@ -39,8 +39,6 @@ start:
   jsr PlotOptB   ; Show P
   ldy #1
   jsr PlotOptB   ; Show S
-  ldy #2
-  jsr PlotOptB   ; Show K
   ldy #3
   jsr PlotOptB   ; Show 1
 
@@ -107,11 +105,15 @@ WtLoop:
   ror RetPress   ; Clear 'Return pressed' flag
   lda #250
   sta LoopA   ; Delay in frames before time out
+  lda #0
+  sta fire_up   ; C64: fire counts once it has been seen up
 WtLo0:
   dec LoopA
   beq WtLo2   ; Time-out has occured
   jsr testspc
   beq WtLo3   ; If space pressed, use selected num of players
+  jsr new_fire   ; C64: or the joystick's button
+  beq WtLo3
   ldx #$B6
   jsr check_key
   beq WtLo1
@@ -129,7 +131,7 @@ WtLo2:
 
 WtLo3:
   jsr TryStars
-  jsr testspc
+  jsr spc_or_fire
   beq WtLo3   ; Wait until space released!
   rts
 

@@ -159,10 +159,10 @@ TxMainTit:
   ; C64: the BBC source's next line here, 'DEVELOPMENT VERSION', is left out
 
 TxPresSpc:
-  .byte <($80+10)
+  .byte <($80+11)
   .byte <(22*8+1)
   .byte $88
-  .byte 48, 50, 37, 51, 51, 0, 51, 48, 33, 35, 37, 0, 52, 47, 0, 51, 52, 33, 50, 52
+  .byte 48, 50, 37, 51, 51, 0, 51, 48, 33, 35, 37, 0, 47, 50, 0, 38, 41, 50, 37   ; C64: PRESS SPACE OR FIRE (was ... TO START)
   .byte $FF
 
 ; C64: the port's credit (X, row * 8 + pixel shift, colour, characters - 32), centred; one line would be a pixel too wide

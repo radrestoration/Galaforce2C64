@@ -35,7 +35,7 @@ for l in lst:
 # 'DEVELOPMENT VERSION')
 POINTERS = [('TPatComLo', 'TPatComHi'), ('TInCommLo', 'TInCommHi'), ('TSecLo', 'TSecHi'), ('TPatInLo', 'TPatInHi'), ('TPatDatLo', 'TPatDatHi')]
 PIXELS = ['TStarByte', 'BullGra', 'BullGra0', 'BombGra', 'BombGra0', 'FlPoleGra', 'SmBmbGra']
-CHANGED = {'strptab', 'rowlow', 'rowhi', 'TxPresSpc', 'TxMainTit'} | set(PIXELS) | {n for p in POINTERS for n in p}
+CHANGED = {'strptab', 'rowlow', 'rowhi', 'TxPresSpc', 'TxMainTit', 'TNegKey', 'TChrX'} | set(PIXELS) | {n for p in POINTERS for n in p}
 # not in the C64 build: the software sprite plotting's tables and the envelope data (sound is made from them by a tool)
 ABSENT = {'NorBraTab', 'PutBraTab', 'ClpBraTab', 'TSpGraLo', 'TSpGraHi', 'EnvDat'}
 bad = 0

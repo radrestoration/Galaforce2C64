@@ -1,0 +1,36 @@
+110 MODE7:VDU23;8202;0;0;0;:*FX200,3
+120 PRINT'"   \x91w`%\xea\xeb \xb5  \xea\xeb \xb7`!\xb7\xeb\xb5\xb7\xeb w`%\xb7`! ``\xb5"'"   \x91\xffr\xb5\xff`\xb5\xff\xf00\xff`\xb5\xff`!\xf5\xf0\xb5\xff`\xb5\xff\xf04\xffs1 \xffs1"
+130 PRINTTAB(7,4)CHR$134"Written by Kevin Edwards"
+140 PRINT'"\x82Everything that Galaforce was, and     \x82more - more aliens, more patterns, much\x82more speed, more features (including   \x82Galaforce collectable capsules - some  \x82help, some hinder), excellent sound"
+150 PRINT"\x82effects and music."'
+160 PRINTSPC11"\x85PLAYING THE GAME"
+170 PRINT"\x82You are a lone fighter pilot in a      \x82sixteen galaxy battle for the supremacy\x82of the universe. You must fly your     \x82starfighter through the hordes of on-  \x82coming aliens, each galaxy containing"
+180 PRINT"\x82several formations of enemy fighters.  \x82Avoid them or shoot them down to       \x82stay alive!"
+190 PRINT'TAB(5)CHR$133;"\x88Press SPACE BAR to continue":*FX15
+200 REPEATUNTILGET=32:VDU28,0,22,39,6:CLS:*FX15
+210 PRINT"\x82Watch out for the alien Capsules.      \x82These may be collected by shooting them\x82twice or colliding with them. They all \x82contain special features: e.g., extra  \x82laser power, extra life; or they may"
+220 PRINT"\x82contain harmful features such as no    \x82laser power or slow movement."
+230 PRINT'"\x82The feature last collected remains     \x82until another capsule is captured.     \x82The capsules are released in strict    \x82order, so it is useful to note which   \x82capsule contains which feature."
+240 PRINT'"\x82You have three spaceships to start,    \x82but can have a maximum of five."
+250 REPEATUNTILGET=32:CLS:*FX15
+260 PRINTSPC12"\x85GAME CONTROLS"
+270 PRINT"\x82When on the Header Screen selection of \x82a 1 or 2 player game may be made with  \x82the CTRL key. You can select which     \x82galaxy you wish to start in, provided  \x82you have already completed that galaxy.";
+280 PRINT"\x82To select a galaxy, press RETURN on the\x82header screen, then move up and down   \x82the galaxies using the cursor keys."
+290 PRINT'"\x82On the BBC version, the\x81f5\x82key selects \x82wide mode and the\x81f1\x82key selects       \x82narrow mode."
+300 PRINT'"\x82The game may be played with a joystick \x82or from the keyboard."
+310 REPEATUNTILGET=32:VDU28,0,24,39,6:CLS:*FX15
+320 PRINTTAB(12)CHR$133"Game Controls"'
+330 PRINTTAB(16)CHR$130;"Z - Left"
+340 PRINTTAB(16)CHR$130;"X - Right"
+350 PRINTTAB(16)CHR$130;"* - Up"
+360 PRINTTAB(16)CHR$130;"? - Down"
+370 PRINT'TAB(11)CHR$131;"RETURN - Fire"
+380 PRINT'TAB(11)CHR$129;"ESCAPE - Quit game"
+390 PRINTTAB(12)CHR$129;"SPACE - Start game"
+400 PRINTTAB(16)CHR$129;"S - Sound on/off"
+410 PRINTTAB(16)CHR$129;"P - Pause on/off"
+420 PRINTTAB(16)CHR$129;"K - Keyboard/Joystick"
+430 PRINT'TAB(6)CHR$130;"\x88Press SPACE BAR to load."
+440 PRINT'TAB(1)CHR$133;"Copyright (C) Superior Software 1988";
+450 REPEATUNTILGET=32
+460 RETURN

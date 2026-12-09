@@ -370,7 +370,7 @@ MoMeD0:
   beq MoMeD1   ; Escape
   bit Demo
   bpl MoMeD2
-  jsr testspc
+  jsr spc_or_fire   ; C64: fire too
   beq MoMeD1
 MoMeD2:
   dec LoopA

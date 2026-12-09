@@ -79,7 +79,7 @@ main_loop:
 
   bit Demo
   bpl Main4   ; If not demo mode
-  jsr testspc
+  jsr spc_or_fire   ; C64: fire too
   beq Main5   ; space bar has same effect as Escape in demo mode
 
 Main4:

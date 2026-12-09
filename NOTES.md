@@ -124,11 +124,34 @@ the screen (user report, 2026-12-07).
 `tools/test_game.py` = a 6502 interpreter with a VIC-II raster / CIA keyboard model; `tools/test_game.py FRAMES out.png keys...`
 draws any moment (`NTSC=1`, `RAMINV=1`). `make test`, `make soak`.
 
+## Loading screens
+`intro/intro.s` is a program of its own, first on the disk; it loads the file "game". Made from the original disc (`Disc039-Galaforce2PIAS6.ssd`, not in the repo; the user's copy):
+`Gala2In` (its BASIC calls machine code that draws the "presents" screen with the OS's plots), `Galafor` (MODE 7 instruction
+pages, then `*RUN Gala2Ti`, the title picture, then `*RUN Gala2`, Kevin's protected game loader, not used here).
+- Order and waits as on the disc: presents (2.55 s or a key), four pages, title picture while loading (5 s first, or a key).
+- Only the extracted screens are kept (user: "just want the loading screens"): `intro/presents.mode5` (screen memory after
+  `Gala2In`'s code ran on OS 1.20 in the interpreter), `title.mode5`, `pages.bas.txt`; `make extract DISC=...` remakes them.
+- 200 lines: presents loses blank margins and 40 identical lines of its empty box (lossless); the title picture loses lines 29,
+  40, 44, 49, 86, 89 (stars) and 2 blank ones.
+- Page text changed: the C64 keys; the f1/f5 wide/narrow paragraph replaced by the joystick line;
+  "SPACE or FIRE" prompts; no K line. SHIFT (smart bomb) is not
+  listed, as on the disc.
+- All VIC bank 3 ($C000-$FFFF), above where the game's file loads. `make test-intro`; not yet run in VICE or on hardware.
+
+## Input
+Keys and joystick (port 2) together, no K option (user, real-hardware test 2026-12-08): `controls` and `PrMyB4` OR them. Fire
+starts a game from the title / high scores (`new_fire`: only after the button was seen up) and ends the demo (`spc_or_fire`).
+The game's GET READY wait is not skipped by fire. Galaxy select, pause, smart bomb and name entry are keyboard only.
+
+## Big ships
+Galaxies 4, 8, 12, 16 (`Sect3/7/11/15`): halves 32 lines tall (two sprite chunks each), 32+ hits per half, no visible sign of a
+hit (sound only), as in the BBC code. Headless auto-aim destroys all four galaxies' (user could not, 2026-12-08). Two ships =
+8 chunks on overlapping lines for 7 sprites: one lower chunk is pushed 4-6 lines down (visible gap). Not fixed.
+
 ## Open
 - Crowded rows: the multiplexer pushes a sprite down when no sprite is free (typically 1-7% of sprites by up to 9 lines, level 14
   more). Its strip follows (`s_shift`, `make test-tails`). A sprite pushed off the bottom would be dropped and leave its strip; none
   was dropped in the levels measured.
-- Loading screens (need the Galaforce 2 / Play It Again Sam 6 disc).
 - The PRG has file gaps (bitmap, sound at $8000): a loader with separate files would load faster.
 - f1/f5 (`Extras`) is a stub: the BBC re-programmed the CRTC for the picture's aspect.
 - Room: ~1,190 bytes free below $4000 ($3B5A-$3FFF), ~88 in the DATA area. If more is needed: the key tables (512 bytes, 15 keys

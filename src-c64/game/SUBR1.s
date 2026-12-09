@@ -278,13 +278,8 @@ PrMyB4:
 
   bit Demo
   bmi PrMyBDem   ; Always fire
-  bit FKeyJoy
-  bmi DoKy
-  jsr RxJoyBut
+  jsr RxJoyBut   ; C64: the joystick's button or RETURN, no keyboard/joystick option
   bcs PrMyBDem
-  bcc PrMyB5
-
-DoKy:
   ldx #$B6
   jsr check_key   ; Return
   bne PrMyB5

@@ -13,7 +13,6 @@ KEYS = {
     0x8F: (7, [7]),        # Escape = RUN/STOP
     0xC8: (5, [1]),        # P
     0xAE: (1, [5]),        # S
-    0xB9: (4, [5]),        # K
     0xFE: (7, [2]),        # CTRL
     0xFF: (1, [7]),        # SHIFT: the left one (the right one is tried in check_key)
     0x8E: (0, [4]),        # f1
