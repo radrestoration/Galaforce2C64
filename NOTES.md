@@ -67,7 +67,7 @@ One pass of the game loop stands for one tick of the BBC's 50 Hz (NTSC: every 6t
 ## Colour
 The four pixel values are kept; what they look like is chosen (`hal.s`): colour 1 = matrix high nibble and D025, colour 2 = matrix
 low nibble and the sprites' own colours, colour 3 = colour RAM and D026. Tails and sprites share the palette, so they match.
-- `wave_palette`: tables `wp1-wp3`, `wptop` by (level - 1) mod 8; wave 1 is the original's.
+- `wave_palette`: tables `wp1-wp3` by (level - 1) mod 8; wave 1 is the original's.
 - `title_colours`, `hs_colours`: rows of the static pages. `hud_cols`: the score line (colour RAM; nothing else draws there). The
   lives line is left alone: bullets and strips cross it and would take its colour.
 - Tried and rejected (user): 15-colour stars through per-cell colour RAM (tinted text and bullets), a rainbow title.
@@ -136,7 +136,7 @@ pages, then `*RUN Gala2Ti`, the title picture, then `*RUN Gala2`, Kevin's protec
 - Page text changed: the C64 keys; the f1/f5 wide/narrow paragraph replaced by the joystick line;
   "SPACE or FIRE" prompts; no K line. SHIFT (smart bomb) is not
   listed, as on the disc.
-- All VIC bank 3 ($C000-$FFFF), above where the game's file loads. `make test-intro`; not yet run in VICE or on hardware.
+- All VIC bank 3 ($C000-$FFFF), above where the game's file loads. `make test-intro`; run on real hardware by the user (2026-12-08).
 
 ## Input
 Keys and joystick (port 2) together, no K option (user, real-hardware test 2026-12-08): `controls` and `PrMyB4` OR them. Fire

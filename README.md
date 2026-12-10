@@ -1,9 +1,22 @@
 # Galaforce 2 - Commodore 64 port
 
 Original BBC Micro game *Galaforce 2 (Aliens' Revenge)* (c) Kevin Edwards 1987-2021, published by Superior Software
-on *Play It Again Sam 6*, with music by Martin Galway. Commodore 64 port by Rad Restoration.
+on *Play It Again Sam 6*, with music by Martin Galway. Commodore 64 port by Rad Restoration. **Version 1.0.0.**
+
+The first game is here too: [Galaforce for the Commodore 64](https://github.com/radrestoration/Galaforce1C64).
 
 This port is built from the source Kevin Edwards published: https://github.com/KevEdwards/Galaforce2BBC
+
+<p align="center">
+  <img src="screenshots/loading.png" alt="The loading picture" width="30%">
+  <img src="screenshots/title.png" alt="The title screen" width="30%">
+  <img src="screenshots/highscores.png" alt="The high-score table" width="30%">
+</p>
+<p align="center">
+  <img src="screenshots/gameplay1.png" alt="Game play: galaxy 1" width="30%">
+  <img src="screenshots/gameplay2.png" alt="Game play: galaxy 3" width="30%">
+  <img src="screenshots/gameplay3.png" alt="Game play: galaxy 7" width="30%">
+</p>
 
 ## Credits
 

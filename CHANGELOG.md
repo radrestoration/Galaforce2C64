@@ -2,9 +2,9 @@
 
 Galaforce 2 C64 port, newest first. `make publish TAG=vX.Y.Z[-rcN]` uses the
 `## vX.Y.Z[-rcN]` section below as the GitHub release notes, so add the section
-(heading plus text) before publishing. Keep unreleased work under `## Unreleased
+(heading plus text) before publishing. Keep unreleased work under `## Unreleased`.
 
-## v1.0.0
+## v1.0.0 - 2026-12-10
 
 First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then RUN), the game alone as a PRG
 (Galaforce2-C64-game-only.prg) and README.md.
