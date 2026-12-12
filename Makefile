@@ -25,7 +25,7 @@ INTROSRC := intro/presents.mode5 intro/title.mode5 intro/pages.bas.txt
 # OS 1.20, only for `make extract`
 MOS_ROM ?= $(call tilde,$(BEM_DIR))/roms/os/os12.rom
 
-.PHONY: all help intro extract test-intro run-intro bbc check-bbc run-bbc c64 d64 gen run run-c64 test test-game test-sound test-bullets test-strips test-tails test-effects test-tables soak speed bbc-pass sheet zip release publish clean
+.PHONY: all help intro extract test-intro run-intro bbc check-bbc run-bbc c64 d64 gen run run-c64 test test-game test-sound test-bullets test-strips test-tails test-ship test-effects test-tables soak speed bbc-pass sheet zip release publish clean
 all: bbc c64
 
 help:
@@ -36,7 +36,7 @@ help:
 	@echo "make extract DISC=x.ssd   remake the screens in intro/ from the original disc (needs the BBC OS 1.20 ROM: MOS_ROM=)"
 	@echo "make run        run it in VICE; make run MODEL=ntsc for NTSC"
 	@echo "make gen        $(GEN): graphics, keys and sound data made from the BBC source (part of the C64 build)"
-	@echo "make test       the headless tests: test-game test-sound test-bullets test-strips test-tails test-effects test-tables test-intro"
+	@echo "make test       the headless tests: test-game test-sound test-bullets test-strips test-tails test-ship test-effects test-tables test-intro"
 	@echo "make soak       play from every start level looking for crashes (slow)"
 	@echo "make speed      how close the game loop keeps to the BBC's 50 Hz, PAL and NTSC"
 	@echo "make bbc        build/bbc/Galaforce2BBC.ssd, the original BBC game (beebasm)"
@@ -93,7 +93,7 @@ run run-c64: $(PRG)
 	$(X64SC) $(if $(MODEL),-model $(MODEL)) -autostartprgmode 1 -VICIIfilter 0 $(PRG)
 
 # ---- headless tests (tools/test_game.py: a 6502 interpreter with a small VIC-II/CIA model; no emulator) ----
-test: test-game test-sound test-bullets test-strips test-tails test-effects test-tables test-intro
+test: test-game test-sound test-bullets test-strips test-tails test-ship test-effects test-tables test-intro
 # the loading screens, their loader, and the game started in the memory they leave behind
 test-intro: $(INTRO) $(PRG)
 	$(PYTHON) -I tools/test_intro.py
@@ -115,6 +115,9 @@ test-strips: $(PRG)
 # a wide object's tail stays with its sprite when the multiplexer moves it
 test-tails: $(PRG)
 	$(PYTHON) -I tools/test_tails.py
+# the ship's right edge covers the flags and lives as its sprite does, and leaves them as they were
+test-ship: $(PRG)
+	$(PYTHON) -I tools/test_ship.py 500
 # the flashes and the border fade end and put the colours back
 test-effects: $(PRG)
 	$(PYTHON) -I tools/test_effects.py
@@ -148,30 +151,16 @@ $(ZIP): $(PRG) $(D64) README.md
 	  cp README.md $$d/ && (cd $$d && zip -q new.zip Galaforce2-C64.d64 Galaforce2-C64-game-only.prg README.md) && mv -f $$d/new.zip $@
 	@unzip -l $@
 
-REL     := build/release
-VERSION := $(shell git describe --tags --always 2>/dev/null)
-NOTES    = awk -v t='$(TAG)' '$$0 ~ "^\#\# \\[?" t "\\]?( |$$)" {p=1; next} /^\#\# /{p=0} p' CHANGELOG.md
-CLEANTREE = test -z "$$(git status --porcelain)" || { echo "$@: uncommitted changes - commit first"; exit 1; }
-
-release:
-	@git rev-parse -q --verify HEAD >/dev/null || { echo "release: not a git repository with a commit"; exit 1; }
-	@$(CLEANTREE)
-	$(MAKE) -B zip
-	@mkdir -p $(REL)
-	@test ! -e $(REL)/Galaforce2-C64-$(VERSION).zip || { echo "release: $(REL)/Galaforce2-C64-$(VERSION).zip exists - make clean first"; exit 1; }
-	@printf '%s\n' "Galaforce2-C64 $(VERSION)" "commit $$(git rev-parse HEAD)" "built $$(date -u +%Y-%m-%dT%H:%MZ)" > $(REL)/VERSION.txt
-	@cp $(ZIP) $(REL)/Galaforce2-C64-$(VERSION).zip
-	@zip -j -X -q $(REL)/Galaforce2-C64-$(VERSION).zip $(REL)/VERSION.txt
-	cd $(REL) && sha256sum Galaforce2-C64-$(VERSION).zip > SHA256SUMS
-	@ls -l $(REL)
-
-publish:
-	@test -n "$(TAG)" || { echo "publish: TAG=vX.Y.Z[-rcN] needed"; exit 1; }
-	@$(NOTES) | grep -q '[^[:space:]]' || { echo "publish: CHANGELOG.md has no '## $(TAG)' section with text in it"; exit 1; }
-	$(if $(DRY),@echo "would: git tag $(TAG); make release; git push origin $(TAG); gh release create $(TAG) ... $(if $(findstring -,$(TAG)),--prerelease)"; echo "---- release notes ----"; $(NOTES),\
-	  @$(CLEANTREE); if git rev-parse -q --verify "refs/tags/$(TAG)" >/dev/null; then echo "publish: tag $(TAG) exists"; exit 1; fi; \
-	  git tag $(TAG) && $(MAKE) release && $(NOTES) > $(REL)/NOTES.md && git push origin $(TAG) && \
-	  gh release create $(TAG) $(REL)/Galaforce2-C64-$(TAG).zip $(REL)/SHA256SUMS --title $(TAG) --notes-file $(REL)/NOTES.md $(if $(findstring -,$(TAG)),--prerelease))
+# --- Releases: the shared rules in rad-tools/release.mk (make release, make publish TAG=vX.Y.Z; see its header) ---
+RELEASE_NAME      := Galaforce2-C64
+RELEASE_ZIPS      := $(ZIP)
+RELEASE_BUILD_CMD = $(MAKE) -B zip
+RAD_TOOLS ?= ../../tools/rad-tools
+-include $(RAD_TOOLS)/release.mk
+ifeq ($(wildcard $(RAD_TOOLS)/release.mk),)
+release publish:
+	@echo "$@: needs the rad-tools folder next to the ports' folder (or RAD_TOOLS=/path/to/rad-tools)" >&2; exit 1
+endif
 
 clean:
 	rm -rf build

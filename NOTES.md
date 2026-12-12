@@ -44,6 +44,21 @@ A BBC byte keeps a pixel's two bits in different nibbles, the C64 side by side: 
   Strips are clipped at line 8: nothing is XORed over the score digits.
 - **Stars:** the BBC code (address based); they wrap at the bitmap's end ($7F40).
 
+**The ship's strip** is not a plain XOR: the level flags and lives are on the ship's lines, and its right edge mixed with them
+(v1.0.0, user report). `ship_mask` fills `ship_buf` with (bitmap AND strip pixels) EOR strip; XORed in, the strip comes out
+solid, and XORed again it is gone, whatever else was XORed there meanwhile. Entry 0 only: `strip_erase` and `flush_one`
+point `sx_src` at `ship_buf`. `make test-ship`. Alien strips stay plain XOR.
+The change (erase, mask, plot, move the sprite) takes about 24 raster lines, up to 40-45, with the VIC-II's own cycle use and the
+sprite interrupts (measured with a model that adds them: badlines 40 cycles, sprites 2 per line). It must be over before the beam
+reaches the sprite, so `flush_window` only lets a flush start above the ship `SHIP_LEAD` (64) lines before it: the least
+margin left is 36 lines. At 32 the sprite move was seen to land after the beam had started on the ship (strip and sprite a few
+steps apart for a frame).
+
+**The ship is never in the multiplexer's list** (fixed 2026-12-12; v1.0.0 had it there as well as on sprite 7): `od_entry` put every
+new entry on `nl`, entry 0 included, so the ship was drawn twice, the list copy swapped in at line 30 of the next frame while sprite
+7 moved at once; a moving ship showed a doubled left side with the strip (only at the new place) missing from the old copy. It also
+used one of the 7 sprites. `make test-ship` checks the list never holds entry 0.
+
 ## Frame pacing
 One pass of the game loop stands for one tick of the BBC's 50 Hz (NTSC: every 6th frame is not counted). The real BBC pass is
 ~37,500 cycles at 2 MHz, just under a frame (`make bbc-pass`); the C64 has about half that.

@@ -4,6 +4,14 @@ Galaforce 2 C64 port, newest first. `make publish TAG=vX.Y.Z[-rcN]` uses the
 `## vX.Y.Z[-rcN]` section below as the GitHub release notes, so add the section
 (heading plus text) before publishing. Keep unreleased work under `## Unreleased`.
 
+## v1.1.0 - 2026-12-11
+
+- Fixed: the ship was drawn twice, as its own sprite and again as one of the aliens' sprites. The second copy followed a frame
+  late, so a moving ship could show a doubled left side and a missing right edge. It also took one of the seven alien sprites,
+  so crowded rows now have one more to use.
+- Fixed: the right edge of the ship changed colour or disappeared when it passed over the level flags at the bottom left
+  (and the lives at the bottom right).
+
 ## v1.0.0 - 2026-12-10
 
 First C64 release: Galaforce2-C64.zip holds a 1541 disk image (LOAD"*",8,1 then RUN), the game alone as a PRG

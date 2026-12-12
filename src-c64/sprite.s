@@ -31,6 +31,9 @@ SPR_MUSIC_LINE = 8           ; the 'vsync' interrupt (frame counters, music): af
 SPR_DONE_LINES = 17          ; lines from a sprite's Y to the line after its 16 lines of data
 SPR_HC        = 3            ; lines one handler run is assumed to take
 SPR_DMA_END   = 22           ; first line a sprite's Y may match again (its DMA runs 21 lines)
+SHIP_LEAD     = 64           ; lines before the ship's first line from which its strip and sprite must not start to change: the change
+                             ; (erase, ship_mask, plot, move) must be over before the beam reaches the sprite, whatever the interrupts and the
+                             ; VIC-II's own cycle use make of it
 SPR_YOFF      = 50           ; sprite Y of the first screen line
 SPR_YMAX      = SPR_YOFF + 199
 
@@ -88,10 +91,18 @@ sx_col:        .res 1
 sx_tp:         .res 1        ; top line + 32
 sx_rows:       .res 1
 sx_cnt:        .res 1
+; ship_mask
+sm_data:       .res 1        ; the strip byte in hand
+sm_mask:       .res 1
+sm_row:        .res 1        ; row of the strip
+sm_line:       .res 1        ; line within the character cell
 sz_ncnt:       .res 1
 sz_vb:         .res 1        ; set by the interrupt at the start of the vertical blank (line 251)
 sz_v0:         .res 1
 dn:            .res 1        ; entries on the dirty list
+
+.segment "BSS"
+ship_buf:      .res 16       ; ship_mask: what the ship's strip XORs in
 
 .segment "SPRTAB"
 ; --- per entry state (BSS, in the VIC bank above the shapes) ---
@@ -273,6 +284,8 @@ oe_topok:
     bne :+
     lda #1
     sta s_vld,y
+    cpy #0                  ; (the ship is sprite 7, never in the multiplexer's list: there it would be drawn twice, the second
+    beq :+                  ; copy a frame behind the first, and take one of the aliens' sprites)
     ldx sz_nn               ; (a new entry: spr_build puts it in the list)
     tya
     sta nl,x
@@ -337,7 +350,13 @@ strip_erase:
     sta sx_tp
     lda #0
     sta st_rows,y
-    jmp strip_xor
+    cpy #0                  ; the ship: what went in was ship_buf (ship_mask), so that comes out
+    bne :+
+    lda #<ship_buf
+    sta sx_src
+    lda #>ship_buf
+    sta sx_src+1
+:   jmp strip_xor
 @no:
     rts
 
@@ -400,8 +419,91 @@ flush_one:
     adc s_shift,y
     sta st_tp,y
     sta sx_tp
-    jsr strip_xor
+    cpy #0
+    bne :+
+    jsr ship_mask
+:   jsr strip_xor
 @out:
+    rts
+
+; ship_mask: the ship is at the bottom, over the level flags and lives, which a plain XOR would mix with its right edge (the
+; edge turned blue or vanished there, though the sprite beside it covers them). So make ship_buf, the bytes to XOR in for the
+; strip to come out solid: (bitmap AND the strip's pixels) EOR strip. XORing the same bytes again takes it away, whatever else
+; was XORed there meanwhile. In: sx_src, sx_rows, sx_col, sx_tp (kept, sx_src now ship_buf).
+ship_mask:
+    lda sx_tp
+    sec
+    sbc #32
+    pha
+    and #7
+    sta sm_line
+    pla
+    lsr
+    lsr
+    lsr                     ; character row: its cell is at $6000 + row * 320 + column * 8
+    sta sm_row
+    lsr
+    lsr
+    clc
+    adc sm_row
+    adc #$60
+    sta sx_dst+1
+    lda sm_row
+    and #3
+    lsr
+    ror
+    ror
+    sta sx_dst
+    lda sx_col
+    cmp #32                 ; columns 32 up: column * 8 is a page further
+    bcc :+
+    inc sx_dst+1
+:   asl
+    asl
+    asl
+    clc
+    adc sx_dst
+    sta sx_dst
+    bcc :+
+    inc sx_dst+1
+:   lda #0
+    sta sm_row
+@row:
+    ldy sm_row
+    lda (sx_src),y
+    sta sm_data
+    lsr
+    ora sm_data
+    and #$55                ; one bit per pixel that is not black ...
+    sta sm_mask
+    asl
+    ora sm_mask             ; ... both bits
+    ldy sm_line
+    and (sx_dst),y
+    eor sm_data
+    ldy sm_row
+    sta ship_buf,y
+    inc sm_line
+    lda sm_line
+    cmp #8
+    bne :+
+    lda #0
+    sta sm_line
+    lda sx_dst              ; the cell below
+    clc
+    adc #<320
+    sta sx_dst
+    lda sx_dst+1
+    adc #>320
+    sta sx_dst+1
+:   inc sm_row
+    lda sm_row
+    cmp sx_rows
+    bne @row
+    lda #<ship_buf
+    sta sx_src
+    lda #>ship_buf
+    sta sx_src+1
     rts
 
 ; ship_show: sprite 7 takes the values spr_ship_take noted (now, and from the top interrupt on every frame after)
@@ -834,12 +936,12 @@ flush_window:
     lda sz_ship_on
     and sz_new_on
     beq @done
-    lda sz_ship_y           ; the ship, old place and new: from 24 lines above (the time its change takes) to its last line
+    lda sz_ship_y           ; the ship, old place and new: from SHIP_LEAD lines above (the time its change takes) to its last line
     cmp sz_new_y
     bcc :+
     lda sz_new_y
 :   sec
-    sbc #24
+    sbc #SHIP_LEAD
     sta sz_stop
     lda sz_ship_y
     cmp sz_new_y
