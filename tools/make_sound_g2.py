@@ -10,13 +10,14 @@ import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import g2music
+import soundmap                                   # (stand-in for rad-tools common/soundmap.py)
 
 ROOT = os.path.join(HERE, "..")
 GEN = os.path.join(ROOT, "src-c64", "gen")
 SND_BASE = 0x8000
 SND_ZP = 0xF0
-NTSC_CLK, PAL_CLK = 1022727, 985248
-SN_CLK = 4000000
+NTSC_CLK, PAL_CLK = soundmap.CLOCK_NTSC, soundmap.CLOCK_PAL
+SN_CLK = soundmap.SN_CLOCK
 
 
 # SID envelope level (0-15, linear) for an SN76489 attenuation of 0-15 (2 dB steps, 15 = off): 15 * 10 ** (-0.1 * attenuation)

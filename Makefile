@@ -4,6 +4,8 @@
 # src-c64/  the C64 port (cc65), built into build/c64
 -include tools.cfg
 tilde = $(patsubst ~%,$(HOME)%,$(1))
+RAD_TOOLS ?= $(firstword $(wildcard ../tools/rad-tools ../../tools/rad-tools ../../../tools/rad-tools ../rad-tools))
+override RAD_TOOLS := $(call tilde,$(RAD_TOOLS))
 ifneq ($(strip $(CC65_HOME)),)
 CC65_HOME := $(call tilde,$(CC65_HOME))
 export CC65_HOME
@@ -45,8 +47,7 @@ help:
 	@echo "make bbc-pass   run the BBC game headless and measure one pass of its main loop"
 	@echo "make sheet      build/gfx/sprites.png: the decoded BBC sprites"
 	@echo "make zip        $(ZIP): the disk image, the PRG and README.md"
-	@echo "make release    the zip named with the version (git describe) + SHA256SUMS -> build/release/ (committed tree only)"
-	@echo "make publish TAG=vX.Y.Z  tag, push the tag, GitHub release (gh); notes = that section of CHANGELOG.md; DRY=1 to preview"
+	@printf '%b\n' "$(RELEASE_HELP)"
 	@echo "make clean      remove build/"
 
 bbc check-bbc run-bbc:
@@ -155,11 +156,10 @@ $(ZIP): $(PRG) $(D64) README.md
 RELEASE_NAME      := Galaforce2-C64
 RELEASE_ZIPS      := $(ZIP)
 RELEASE_BUILD_CMD = $(MAKE) -B zip
-RAD_TOOLS ?= ../../tools/rad-tools
--include $(RAD_TOOLS)/release.mk
-ifeq ($(wildcard $(RAD_TOOLS)/release.mk),)
-release publish:
-	@echo "$@: needs the rad-tools folder next to the ports' folder (or RAD_TOOLS=/path/to/rad-tools)" >&2; exit 1
+-include $(RAD_TOOLS)/mk/port.mk
+ifndef RAD_PORT_MK
+release publish check-release:
+	@echo "$@: needs rad-tools (RAD_TOOLS=/path/to/rad-tools in tools.cfg, or a tools/rad-tools folder beside the ports)" >&2; exit 1
 endif
 
 clean:

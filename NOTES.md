@@ -171,3 +171,6 @@ hit (sound only), as in the BBC code. Headless auto-aim destroys all four galaxi
 - f1/f5 (`Extras`) is a stub: the BBC re-programmed the CRTC for the picture's aspect.
 - Room: ~1,190 bytes free below $4000 ($3B5A-$3FFF), ~88 in the DATA area. If more is needed: the key tables (512 bytes, 15 keys
   used) or the effects data could follow the music driver at $9400 (the sprite tables would move up).
+
+## Shared code, second round (2026-12-14)
+`tools/c64shot.py`, `soundmap.py`, `modes.py` and `sim6502.py` are stand-ins for rad-tools `common/` modules (`bbcpix.py` keeps its old names on top of `common/modes.py`; `make_sound_g2.py` takes the SID / SN clocks from `common/soundmap.py`). Finding rad-tools: `tools/radtools.py` (generated bootstrap), the standard Makefile search and `mk/port.mk` (`release`, `publish`, `check-release`). The PAL/NTSC detection in `hal.s` is the same routine as rad-tools `c64/timing.s` (`c64_detect_ntsc`, `c64_frame_counts`); this port keeps its own copy, which is wired to its sprite interrupt. Built: `make gen` leaves `src-c64/gen` unchanged, the PRG, the d64 and the intro are byte-identical, the zip has the same contents.
