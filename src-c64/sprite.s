@@ -1274,16 +1274,8 @@ spr_irq:
     cmp #2
     bne si_chainj
     ; phase 2 (line SPR_MUSIC_LINE): the 'vsync': the BBC's Event routine
-    lda sz_ntsc             ; NTSC: 60 frames a second, the BBC's game runs at 50: every 6th frame is not a 'vsync'
-    bpl @tick
-    inc sz_ncnt
-    lda sz_ncnt
-    cmp #6
-    bcc @tick
-    lda #0
-    sta sz_ncnt
-    beq @b
-@tick:
+    jsr c64_frame_counts    ; NTSC: 60 frames a second, the BBC's game runs at 50: every 6th frame is not a 'vsync' (rad-tools c64/timing.s)
+    bcc @b
     inc VSyncMast           ; global, continuous frame counter
     jsr flash_tick
     lda #$80

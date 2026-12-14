@@ -488,27 +488,6 @@ c64start:
     inc fillp+1
     dex
     bne @b
-    jsr detect_ntsc
+    jsr c64_detect_ntsc     ; (rad-tools c64/timing.s: sz_ntsc = $80 on NTSC)
     jsr spr_init
     jmp start
-
-; detect_ntsc: a PAL machine's raster counts to line 311, an NTSC one's stops at 261/262. Watch it for a few frames.
-detect_ntsc:
-    ldx #0
-    stx sz_ntsc
-    ldy #$30                ; (about 5 frames)
-@o: ldx #0
-@l: lda $D011
-    bpl @lo                 ; raster line < 256
-    lda $D012
-    cmp #$10                ; a line >= 272: only PAL has them
-    bcs @pal
-@lo:
-    dex
-    bne @l
-    dey
-    bne @o
-    lda #$80                ; none seen in about 4 frames: NTSC
-    sta sz_ntsc
-@pal:
-    rts

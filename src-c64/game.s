@@ -47,3 +47,8 @@ entry:
 .include "effects.s"
 .include "sound.s"
 .include "sprite.s"
+; PAL / NTSC detection and the 50 Hz tick: rad-tools c64/timing.s, with the game's own zero-page variables
+C64_TIMING_VARS = 1
+c64_ntsc = sz_ntsc
+c64_ncnt = sz_ncnt
+.include "timing.s"

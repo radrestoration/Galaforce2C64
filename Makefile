@@ -14,7 +14,6 @@ endif
 CL65       ?= cl65
 PYTHON     ?= python3
 X64SC      ?= x64sc
-C1541      ?= c1541
 override CL65 := $(call tilde,$(CL65))
 
 B    := build/c64
@@ -33,7 +32,7 @@ all: bbc c64
 help:
 	@echo "make            the BBC original and the C64 game"
 	@echo "make c64        $(PRG) (cc65)"
-	@echo "make d64        $(D64): the 1541 disk image, loading screens then the game (c1541)"
+	@echo "make d64        $(D64): the 1541 disk image, loading screens then the game"
 	@echo "make intro      $(INTRO): the loading screens, made from intro/ (run-intro runs the d64 in VICE)"
 	@echo "make extract DISC=x.ssd   remake the screens in intro/ from the original disc (needs the BBC OS 1.20 ROM: MOS_ROM=)"
 	@echo "make run        run it in VICE; make run MODEL=ntsc for NTSC"
@@ -68,7 +67,7 @@ $(GEN)/stamp: $(GENTOOLS) $(wildcard bbc/src/*.asm bbc/object/*.o bbc/object/Sec
 c64: $(PRG)
 $(PRG): src-c64/game.s src-c64/hal.s src-c64/sprite.s src-c64/sound.s src-c64/effects.s src-c64/game.cfg $(wildcard src-c64/game/*.s) $(GEN)/stamp
 	@mkdir -p $(B)
-	$(CL65) -g -t c64 -C src-c64/game.cfg --asm-include-dir src-c64 --bin-include-dir bbc --bin-include-dir src-c64 -m $(B)/map.txt -Ln $(B)/galaforce2.lbl -o $@ src-c64/game.s
+	$(CL65) -g -t c64 -C src-c64/game.cfg --asm-include-dir src-c64 --asm-include-dir $(RAD_C64) --bin-include-dir bbc --bin-include-dir src-c64 -m $(B)/map.txt -Ln $(B)/galaforce2.lbl -o $@ src-c64/game.s
 
 # ---- the loading screens: a program of their own (intro/intro.s); it loads the file "game" from the same disk ----
 extract:
@@ -84,7 +83,7 @@ $(INTRO): intro/intro.s intro/intro.cfg $(B)/intro_data.inc
 
 d64: $(D64)
 $(D64): $(PRG) $(INTRO)
-	$(C1541) -format "galaforce 2,g2" d64 $@ -write $(INTRO) galaforce2 -write $(PRG) game >/dev/null
+	$(RAD_D64) $@ "galaforce 2,g2" $(INTRO) galaforce2 $(PRG) game
 
 run-intro: $(D64)
 	$(X64SC) $(if $(MODEL),-model $(MODEL)) -VICIIfilter 0 -autostartprgmode 1 -virtualdev8 +drive8truedrive +autostart-handle-tde -8 $(D64) $(INTRO)
@@ -161,6 +160,9 @@ ifndef RAD_PORT_MK
 release publish check-release:
 	@echo "$@: needs rad-tools (RAD_TOOLS=/path/to/rad-tools in tools.cfg, or a tools/rad-tools folder beside the ports)" >&2; exit 1
 endif
+# the C64 game (c64/timing.s) and the disk image (c64/d64.py) come from rad-tools too
+RAD_C64 ?= $(error the C64 build needs rad-tools with c64/timing.s (RAD_TOOLS=/path/to/rad-tools in tools.cfg))
+RAD_D64 ?= $(error make d64 needs rad-tools with c64/d64.py (RAD_TOOLS=/path/to/rad-tools in tools.cfg))
 
 clean:
 	rm -rf build

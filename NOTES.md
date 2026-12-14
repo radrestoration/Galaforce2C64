@@ -4,7 +4,8 @@ Source of truth: `bbc/src` (Kevin Edwards' BBC source). Verify against it, never
 C64 port (`../Galaforce1C64`).
 
 ## Approach
-The BBC source was translated mechanically to ca65 once (`tools/bbc2ca65.py`, bbc/src -> src-c64/game/*.s). Those files are now the
+The BBC source was translated mechanically to ca65 once (`tools/bbc2ca65.py`, bbc/src -> src-c64/game/*.s; now a stand-in for
+rad-tools `common/beebasm2ca65.py`, the translator shared with CrazeeRider, whose translation of the whole BBC build assembles to Kevin's bytes). Those files are now the
 maintained C64 source and carry the port's edits; a `diff` against a fresh translation shows them. Only what the C64 does differently
 is replaced: drawing, the OS (keys, joystick, frame timing, colours), sound, start-up. All game logic is the BBC's, in BBC
 coordinates; only the display is mapped.
@@ -134,7 +135,7 @@ would gain very little after the cost of the check.
 
 ## Tests
 `make test-tables` compares every data table of the BBC build with the C64 one. It exists because the translator turned BBC `EOR`
-inside expressions into ca65 `.bitxor` without brackets (different precedence): the option keys (P S K CTRL) printed garbage over
+inside expressions into ca65 `.bitxor` without brackets (different precedence; the shared translator brackets them): the option keys (P S K CTRL) printed garbage over
 the screen (user report, 2026-12-07).
 `tools/test_game.py` = a 6502 interpreter with a VIC-II raster / CIA keyboard model; `tools/test_game.py FRAMES out.png keys...`
 draws any moment (`NTSC=1`, `RAMINV=1`). `make test`, `make soak`.

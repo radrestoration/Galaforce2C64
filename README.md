@@ -72,8 +72,8 @@ A joystick in port 2 works alongside the keyboard: it moves and fires, and its b
 
 ## Building
 
-You need cc65 (`cl65`), Python 3 with Pillow, and for the disk image `c1541` (part of VICE). Copy `tools.cfg.tmpl` to
-`tools.cfg` if they are not on your path.
+You need cc65 (`cl65`), Python 3 with Pillow, and [rad-tools](https://github.com/radrestoration/rad-tools) (the PAL / NTSC timing
+and the disk image writer come from it). Copy `tools.cfg.tmpl` to `tools.cfg` if they are not on your path or beside the ports.
 
     make            the BBC original (needs beebasm) and the C64 game
     make c64        build/c64/galaforce2.prg only
