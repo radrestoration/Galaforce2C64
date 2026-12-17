@@ -5,7 +5,7 @@ on *Play It Again Sam 6*, with music by Martin Galway. Commodore 64 port by Rad 
 
 The first game is here too: [Galaforce 1 for the Commodore 64](https://radrestoration.com/Galaforce1C64).
 
-This port is built from the source Kevin Edwards published: https://github.com/KevEdwards/Galaforce2BBC
+This port is built from the source published by Kevin Edwards: (https://github.com/KevEdwards/Galaforce2BBC)
 
 <p align="center">
   <img src="screenshots/loading.png" alt="The loading picture" width="30%">
